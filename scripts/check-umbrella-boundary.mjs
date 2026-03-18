@@ -65,9 +65,6 @@ const requiredPaths = [
   '.github/PULL_REQUEST_TEMPLATE.md',
   '.github/dependabot.yml',
   '.github/workflows/umbrella-validation.yml',
-  'AGENTS.md',
-  'CLAUDE.md',
-  'CODEX.md',
   'README.md',
   'REFACTOR.MD',
   'REFACTOR-MASTER-PROGRAM.md',
@@ -187,9 +184,6 @@ for (const relPath of forbiddenPaths) {
 
 const activeContractFiles = [
   'README.md',
-  'AGENTS.md',
-  'CLAUDE.md',
-  'CODEX.md',
   'docs/REPOSITORY_TOPOLOGY.md',
   'docs/SDK.md',
   'docs/PLUGIN_KIT.md',
@@ -201,6 +195,12 @@ const activeContractFiles = [
   'scripts/bootstrap-agenc-repos.sh',
   'scripts/check-public-contract-boundary.mjs',
   'scripts/smoke-test-examples.sh',
+];
+
+const optionalLocalContractFiles = [
+  'AGENTS.md',
+  'CLAUDE.md',
+  'CODEX.md',
 ];
 
 const forbiddenReferencePatterns = [
@@ -229,6 +229,18 @@ const forbiddenReferencePatterns = [
 ];
 
 for (const relPath of activeContractFiles) {
+  const text = readText(relPath);
+  for (const pattern of forbiddenReferencePatterns) {
+    if (pattern.test(text)) {
+      failures.push(`${relPath} still references deleted umbrella-internal surface ${pattern}`);
+    }
+  }
+}
+
+for (const relPath of optionalLocalContractFiles) {
+  if (!existsSync(path.join(repoRoot, relPath))) {
+    continue;
+  }
   const text = readText(relPath);
   for (const pattern of forbiddenReferencePatterns) {
     if (pattern.test(text)) {
